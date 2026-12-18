@@ -52,14 +52,18 @@ public class RedefinirSenhaModel : PaginaLocalizada
         public string ConfirmacaoSenha { get; set; } = string.Empty;
     }
 
-    public IActionResult OnGet(string? userId, string? token, bool convite = false)
+    // convite chega como string: o link do e-mail usa "convite=1", e o model binding de bool só
+    // aceita "true"/"false" — "1" falhava em silêncio, virava false e a página tratava o convite
+    // como reset de senha (token recusado, "link expirado").
+    public IActionResult OnGet(string? userId, string? token, string? convite = null)
     {
         if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
             return RedirectToPage("./Login");
 
         Input.UserId = userId;
         Input.Token = token;
-        Input.Convite = convite;
+        Input.Convite = convite is not null &&
+            (convite == "1" || convite.Equals("true", StringComparison.OrdinalIgnoreCase));
         return Page();
     }
 
